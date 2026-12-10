@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ff4a1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blockchain 80">
+<title>Blockchain nâng cao – 80 câu</title>
+<meta name="claude:search" content="Ứng dụng ôn tập và thi thử 80 câu trắc nghiệm học phần Blockchain nâng cao. Người học luyện từng câu có giải thích ngay, làm đề thi thử có đếm giờ, đảo câu và đảo đáp án, rồi xem lại câu sai. Giao diện như phiếu trả lời trắc nghiệm với bảng 80 ô tô màu theo tiến độ, dùng tốt trên điện thoại.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday – học tập, tập trung, ít màu
+   IDEA phiếu trả lời trắc nghiệm: ô tròn A–D, bảng 80 ô tô kín theo tiến độ
+   PICTURE bảng 80 ô (bản đồ tiến độ) + thẻ câu hỏi lớn
+   COLOUR nền trắng, mực gần đen, đỏ son #ff4a1c chủ đạo, xanh lá cho đúng
+   TYPE Be Vietnam Pro 800 cho tiêu đề + Be Vietnam Pro 400/600 cho chữ
+   LAYOUT laptop: cột trái bảng 80 ô + thống kê (sticky), cột phải thẻ câu hỏi; phone: tiêu đề, tab, thẻ câu hỏi, rồi bảng ô */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#141417,#ececef);--mute:light-dark(#5d5f6b,#a3a5b0);--line:light-dark(#e3e3e8,#2c2d33);--soft:light-dark(#f5f5f7,#1b1c20);--acc:light-dark(#ff4a1c,#ff6a43);--acc-soft:light-dark(#fff0eb,#3a1d15);--ok:light-dark(#12804a,#3fcf86);--ok-soft:light-dark(#e6f6ed,#123222);--bad:light-dark(#c8341b,#ff7a5c);--bad-soft:light-dark(#fdebe6,#3a1a14);--mark:light-dark(#b07800,#f0b93a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:22px 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0}
+h1 span{color:var(--acc)}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+.tabs button{border:0;background:none;padding:9px 16px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mute);min-height:42px}
+.tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;padding-block:22px 60px;align-items:start}
+aside{position:sticky;top:12px;display:grid;gap:16px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.panel h3 small{font-weight:500;color:var(--mute);font-size:13px}
+.grid80{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.cell{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:11px;font-weight:600;color:var(--mute);display:grid;place-items:center;padding:0;position:relative;font-variant-numeric:tabular-nums}
+.cell.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.cell.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.cell.cur{outline:2.5px solid var(--ink);outline-offset:1.5px}
+.cell.mk::after{content:"";position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:var(--mark);border:1.5px solid var(--bg)}
+.cell.ans{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--soft);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:22px;line-height:1.2;font-weight:800}
+.stat span{font-size:13px;color:var(--mute)}
+.hist{list-style:none;margin:0;padding:0;font-size:14px}
+.hist li{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.link{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:13px;padding:4px 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.bar select,.bar input[type=search]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:16px;min-height:44px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:40px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
+.qmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;color:var(--mute)}
+.qnum{font-weight:800;color:var(--ink);font-size:15px}
+.tag{background:var(--soft);border-radius:999px;padding:3px 10px;font-size:13px}
+.tag.sc{background:var(--acc-soft);color:var(--acc)}
+.mkbtn{margin-left:auto;border:1px solid var(--line);background:none;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;min-height:36px}
+.mkbtn.on{border-color:var(--mark);color:var(--mark)}
+.qtext{font-size:clamp(18px,2.3vw,22px);line-height:1.4;font-weight:600;margin:0 0 18px;letter-spacing:-.005em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;min-height:54px;font-size:16px;line-height:1.45;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt .L{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-weight:700;font-size:14px;margin-top:-2px;color:var(--mute)}
+.opt.sel{border-color:var(--ink);background:var(--soft)}
+.opt.sel .L{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .L{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .L{background:var(--bad);border-color:var(--bad);color:#fff}
+.exp{margin-top:16px;border-radius:14px;background:var(--soft);padding:14px 16px;font-size:15.5px}
+.exp p{margin:0 0 8px}.exp p:last-child{margin:0}
+.verdict{font-weight:800;font-size:17px;margin-bottom:6px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.tip{color:var(--mark);font-weight:600}
+.nav{display:flex;gap:10px;margin-top:18px;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 18px;font-weight:700;min-height:48px;font-size:15px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+.grow{flex:1}
+.pos{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kbd{font-size:13px;color:var(--mute);margin-top:12px}
+.setup{display:grid;gap:18px}
+.setup label.t{display:block;font-weight:700;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.check{display:flex;gap:10px;align-items:center;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--acc)}
+.examtop{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.timer{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.low{color:var(--bad)}
+.prog{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.prog span{display:block;height:100%;background:var(--acc);transition:width .2s}
+.confirm{border:1.5px solid var(--acc);background:var(--acc-soft);border-radius:14px;padding:14px;margin-top:14px}
+.confirm .row{margin-top:10px}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:18px}
+.score{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;margin-bottom:18px}
+.big{font-size:clamp(56px,10vw,84px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.big small{font-size:.35em;color:var(--mute);font-weight:600;letter-spacing:0}
+.tbars{display:grid;gap:8px;margin:8px 0 18px}
+.tb{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:10px;align-items:center;font-size:14px}
+.tb .tr{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.tb .tr span{display:block;height:100%;background:var(--ok)}
+.tb b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv{border-top:1px solid var(--line);padding:14px 0}
+.rv .qtext{font-size:17px;margin-bottom:8px}
+.rv .a{font-size:15px;margin:3px 0;padding:6px 10px;border-radius:8px}
+.rv .a.right{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.rv .a.wrong{background:var(--bad-soft);color:var(--bad)}
+.rv details{margin-top:6px;font-size:15px}
+.rv summary{cursor:pointer;color:var(--mute);font-size:14px;padding:4px 0}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:20px}aside{position:static;order:2}.tabs{width:100%}.tabs button{flex:1;padding:9px 6px}}
+@media(max-width:600px){.tb{grid-template-columns:minmax(0,1fr) 70px 46px}.opt{padding:11px 12px}.btn{padding:10px 14px}.kbd{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<header><div class="wrap top">
+  <div><h1>Blockchain nâng cao <span>·</span> 80 câu</h1><p class="sub">Luyện từng câu có giải thích, thi thử có giờ, ôn lại câu sai.</p></div>
+  <nav class="tabs" id="tabs"><button data-v="practice">Luyện tập</button><button data-v="exam">Thi thử</button><button data-v="review">Tra cứu</button></nav>
+</div></header>
+
+<main class="wrap">
+  <aside>
+    <div class="panel"><h3>Bảng 80 câu <small id="gridHint">chạm để mở câu</small></h3><div class="grid80" id="grid"></div>
+      <div class="legend"><span><i style="background:var(--ok);border-color:var(--ok)"></i>Đúng</span><span><i style="background:var(--bad);border-color:var(--bad)"></i>Sai</span><span><i></i>Chưa làm</span><span><i style="background:var(--mark);border-color:var(--mark)"></i>Đánh dấu</span></div></div>
+    <div class="panel"><h3>Tiến độ</h3><div class="stats" id="stats"></div></div>
+    <div class="panel"><h3>Lịch sử thi thử</h3><ul class="hist" id="hist"></ul>
+      <div id="resetBox"><button class="link" id="resetBtn">Xóa toàn bộ tiến độ</button></div></div>
+  </aside>
+  <section id="view"></section>
+</main>
+
+<script>
+{
+const DATA = {"topics":{"nen-tang":"Nền tảng Blockchain & giao dịch","evm":"Smart Contract & EVM","solidity":"Lập trình Solidity","phan-loai":"Phân loại Blockchain & kiểm soát truy cập","mo-rong":"Mở rộng (Scaling) & Layer 2","token":"Token, NFT & DAO","bao-mat":"Bảo mật & tiêu chuẩn an toàn"},"questions":[{"id":1,"q":"Bitcoin được thiết kế chủ yếu để giải quyết vấn đề nào?","opts":["Tạo NFT từ ảnh số","Tự động biên dịch Smart Contract","Quản lý danh tính nhân viên bằng RBAC","Chuyển tiền trực tiếp không cần trung gian và ngăn chi tiêu hai lần"],"ans":3,"topic":"nen-tang","exp":"Bitcoin (Satoshi Nakamoto, 2008) là hệ thống tiền điện tử ngang hàng: chuyển giá trị trực tiếp giữa hai bên không cần ngân hàng trung gian, và giải bài toán chi tiêu hai lần (double-spending) bằng sổ cái công khai + Proof of Work.","wrong":"NFT, biên dịch Smart Contract hay RBAC đều là khái niệm ra đời sau hoặc thuộc hệ thống khác, không phải mục tiêu thiết kế của Bitcoin.","tip":"Bitcoin = tiền P2P + chống double-spend.","scenario":false},{"id":2,"q":"Node nào lưu lịch sử các trạng thái blockchain để phục vụ truy vấn lịch sử?","opts":["Light Node","SPV Wallet Node","Archive Node","Mining Node chỉ tạo block"],"ans":2,"topic":"nen-tang","exp":"Archive Node lưu toàn bộ trạng thái (state) tại mọi block trong quá khứ, nên trả lời được câu hỏi kiểu “số dư/ storage của contract X tại block N là bao nhiêu”.","wrong":"Light Node/SPV chỉ tải block header; Full node thông thường chỉ giữ trạng thái gần đây (có thể prune); “Mining Node chỉ tạo block” mô tả vai trò sản xuất block chứ không phải lưu trữ lịch sử.","tip":"Archive = kho lưu trữ lịch sử trạng thái.","scenario":false},{"id":3,"q":"Điểm mở rộng nổi bật của Ethereum so với mục tiêu ban đầu của Bitcoin là gì?","opts":["Logic lập trình được thông qua Smart Contract","Loại bỏ chữ ký số","Thay mạng P2P bằng máy chủ trung tâm","Không cần xác thực giao dịch"],"ans":0,"topic":"nen-tang","exp":"Ethereum mở rộng ý tưởng Bitcoin bằng EVM – máy ảo Turing-complete cho phép chạy logic lập trình được (Smart Contract), từ đó sinh ra DeFi, NFT, DAO…","wrong":"Loại bỏ chữ ký số, dùng máy chủ trung tâm hay bỏ xác thực giao dịch đều đi ngược nguyên lý blockchain.","tip":"","scenario":false},{"id":4,"q":"Wallet gửi lên mạng blockchain thông tin nào để xác thực một giao dịch đã ký?","opts":["Private key và seed phrase","Chỉ số dư tài khoản","Chỉ địa chỉ người nhận","Dữ liệu giao dịch và chữ ký số"],"ans":3,"topic":"nen-tang","exp":"Ví gửi giao dịch thô đã ký gồm dữ liệu giao dịch (nonce, to, value, data, gas…) và chữ ký số (v, r, s). Node dùng chữ ký để xác minh người gửi và tính toàn vẹn.","wrong":"Private key/seed phrase KHÔNG BAO GIỜ rời khỏi ví. Chỉ số dư hoặc chỉ địa chỉ người nhận không đủ để xác thực.","tip":"Gửi ‘dữ liệu + chữ ký’, giữ ‘khóa’ ở nhà.","scenario":false},{"id":5,"q":"Chữ ký số hỗ trợ kiểm tra thuộc tính nào của dữ liệu giao dịch?","opts":["Tính xác thực và toàn vẹn","Khả năng hoàn phí gas","Tính ẩn danh tuyệt đối","Tốc độ truyền dữ liệu"],"ans":0,"topic":"nen-tang","exp":"Chữ ký số đảm bảo tính xác thực (đúng chủ sở hữu khóa đã ký), tính toàn vẹn (dữ liệu không bị sửa sau khi ký) và chống chối bỏ.","wrong":"Chữ ký số không làm giao dịch ẩn danh (địa chỉ vẫn công khai – chỉ là bút danh), không liên quan hoàn phí gas hay tốc độ truyền.","tip":"","scenario":false},{"id":6,"q":"Một node nhận giao dịch có dữ liệu người nhận khác với dữ liệu đã được ký. Giả sử chữ ký không đổi, node nên xử lý thế nào?","opts":["Từ chối vì chữ ký không xác minh được nội dung mới","Tự sửa chữ ký để phù hợp với địa chỉ mới","Chấp nhận nếu người nhận có số dư dương","Chấp nhận nếu giao dịch được gửi qua nhiều peer"],"ans":0,"topic":"nen-tang","exp":"Chữ ký được tạo trên hash của dữ liệu gốc. Đổi người nhận → hash khác → chữ ký cũ không còn khớp → giao dịch không hợp lệ và bị từ chối.","wrong":"Node không có private key nên không thể “sửa chữ ký”; số dư dương hay việc lan qua nhiều peer không thay thế được bước xác minh chữ ký.","tip":"Sửa 1 byte dữ liệu = chữ ký vô hiệu.","scenario":true},{"id":7,"q":"Trong mạng P2P, node thường thực hiện chuỗi thao tác nào khi nhận giao dịch hợp lệ?","opts":["Govern, Detect, Recover","Compile, Deploy, Interact","Receive, Verify, Broadcast","Mint, Burn, Release"],"ans":2,"topic":"nen-tang","exp":"Quy trình chuẩn: nhận giao dịch (Receive) → kiểm tra chữ ký, nonce/UTXO, số dư, định dạng (Verify) → lan truyền cho các peer theo cơ chế gossip (Broadcast).","wrong":"Govern/Detect/Recover thuộc NIST CSF; Compile/Deploy/Interact là các bước trên Remix; Mint/Burn/Release là thao tác token/bridge.","tip":"","scenario":false},{"id":8,"q":"Tại sao mempool của hai node có thể khác nhau tại cùng một thời điểm?","opts":["Mempool chỉ chứa block đã finality","Mỗi node có một loại ETH riêng","Mọi giao dịch được lưu ở một máy chủ duy nhất","Độ trễ lan truyền giao dịch qua mạng"],"ans":3,"topic":"nen-tang","exp":"Không có mempool toàn cục: mỗi node giữ mempool riêng, giao dịch lan qua mạng P2P có độ trễ nên ở cùng một thời điểm hai node có thể đã nhận những tập giao dịch khác nhau (ngoài ra chính sách từng node như phí tối thiểu, giới hạn dung lượng cũng khác).","wrong":"Mempool chứa giao dịch CHƯA vào block (không phải block đã finality); không có “ETH riêng” cho mỗi node; không có máy chủ trung tâm.","tip":"","scenario":false},{"id":9,"q":"Mempool chứa loại dữ liệu nào?","opts":["Các giao dịch đã nhận và đang chờ được đưa vào block","Danh sách private key của validator","Toàn bộ trạng thái lịch sử của contract","Các block đã đạt finality"],"ans":0,"topic":"nen-tang","exp":"Mempool (memory pool) là vùng chờ chứa các giao dịch hợp lệ đã nhận nhưng chưa được đưa vào block.","wrong":"Private key không bao giờ được lưu trên mạng; trạng thái lịch sử là việc của Archive Node; block đã finality nằm trên chain chứ không ở mempool.","tip":"","scenario":false},{"id":10,"q":"Trong Ethereum Proof of Stake, ai được giao thức chọn để đề xuất block?","opts":["Người giữ NFT","Oracle","Validator","Frontend developer"],"ans":2,"topic":"nen-tang","exp":"Trong Ethereum PoS, validator (đặt cọc 32 ETH) được giao thức chọn giả ngẫu nhiên (RANDAO) làm người đề xuất block cho mỗi slot 12 giây; các validator khác bỏ phiếu xác nhận (attestation).","wrong":"Người giữ NFT, Oracle hay frontend developer không tham gia đồng thuận.","tip":"","scenario":false},{"id":11,"q":"Một giao dịch đã vào block, thực thi contract và bị revert do điều kiện kiểm tra thất bại. Nhận định nào đúng?","opts":["Các thay đổi storage trước lỗi luôn được giữ lại","Các thay đổi do thực thi bị hoàn tác nhưng gas đã tiêu thụ vẫn mất","Tất cả gas đã dùng được hoàn lại và block bị xóa","Giao dịch không thể xuất hiện trong lịch sử blockchain"],"ans":1,"topic":"nen-tang","exp":"Khi revert, mọi thay đổi trạng thái của lần thực thi đó bị hoàn tác, nhưng giao dịch VẪN được ghi vào block (receipt status = 0) và phí cho phần gas đã tiêu thụ vẫn bị trừ (chỉ gas chưa dùng được trả lại).","wrong":"Storage không được giữ lại; block không bị xóa; giao dịch vẫn hiện trong lịch sử (trên explorer thấy trạng thái ‘Fail’).","tip":"Revert = thất bại nhưng vẫn mất phí.","scenario":true},{"id":12,"q":"Đặc trưng của mô hình UTXO là gì?","opts":["Mọi đầu ra cũ vẫn được chi tiêu lại","Mỗi tài khoản có một bộ đếm nonce bắt buộc","Mọi giao dịch chỉ ghi đè số dư tài khoản","Đầu ra chưa chi tiêu được sử dụng làm đầu vào cho giao dịch mới"],"ans":3,"topic":"nen-tang","exp":"Mô hình UTXO (Bitcoin): mỗi giao dịch tiêu thụ các đầu ra chưa chi tiêu (UTXO) làm đầu vào và tạo ra các đầu ra mới; UTXO đã tiêu thì không dùng lại được.","wrong":"Đầu ra cũ chi lại được = double-spend; nonce và ghi đè số dư là đặc trưng của Account Model.","tip":"UTXO giống tờ tiền mặt: tiêu cả tờ, nhận lại tiền thối.","scenario":false},{"id":13,"q":"Account Model quản lý trạng thái tài sản chủ yếu theo cách nào?","opts":["Chỉ lưu danh sách chữ ký","Duy trì tài khoản và cập nhật số dư","Chỉ lưu lịch sử mempool","Lưu riêng từng đầu ra chưa chi tiêu"],"ans":1,"topic":"nen-tang","exp":"Account Model (Ethereum) duy trì world state: mỗi địa chỉ có nonce, balance, code, storage; giao dịch cập nhật trực tiếp số dư tài khoản.","wrong":"Lưu riêng từng đầu ra chưa chi tiêu là UTXO; chỉ lưu chữ ký hay lịch sử mempool đều không phải cách quản lý trạng thái.","tip":"Account giống tài khoản ngân hàng: cộng/trừ số dư.","scenario":false},{"id":14,"q":"ABI có vai trò gì khi ứng dụng tương tác với Smart Contract?","opts":["Chọn validator đề xuất block","Lưu private key của người dùng","Mô tả giao diện hàm và cách tương tác với contract","Thay thế bytecode trong EVM"],"ans":2,"topic":"evm","exp":"ABI (Application Binary Interface) là mô tả JSON về tên hàm, tham số, kiểu trả về và event của contract; thư viện như ethers.js/web3.js dựa vào ABI để mã hóa lời gọi (function selector + tham số) và giải mã kết quả.","wrong":"ABI không chọn validator, không lưu private key và không thay thế bytecode.","tip":"ABI = ‘bản hướng dẫn sử dụng’ của contract.","scenario":false},{"id":15,"q":"Vì sao các node thực thi cùng giao dịch, cùng bytecode và cùng trạng thái đầu vào có thể đạt cùng kết quả?","opts":["Oracle gửi kết quả phép tính cho từng node","EVM thực thi theo cùng bộ quy tắc xác định","Mỗi node tự chọn kết quả ngẫu nhiên","Frontend quyết định kết quả cho toàn mạng"],"ans":1,"topic":"evm","exp":"EVM là máy trạng thái xác định (deterministic): cùng bytecode + cùng giao dịch + cùng trạng thái đầu vào luôn cho cùng kết quả, nên mọi node đạt đồng thuận về trạng thái mới.","wrong":"Nếu kết quả phụ thuộc oracle, frontend hay ngẫu nhiên thì các node sẽ bất đồng. Đây cũng là lý do EVM không có hàm random thật và phải dùng oracle (vd. Chainlink VRF).","tip":"","scenario":true},{"id":16,"q":"Thứ tự các bước thực hành Smart Contract trên Remix là gì?","opts":["Compile, Interact, Write, Deploy","Interact, Deploy, Compile, Write","Write, Compile, Deploy, Interact","Deploy, Write, Interact, Compile"],"ans":2,"topic":"evm","exp":"Quy trình trên Remix: Write (viết code) → Compile (biên dịch ra bytecode + ABI) → Deploy (triển khai) → Interact (gọi hàm).","wrong":"Không thể biên dịch khi chưa viết, hay tương tác khi chưa deploy.","tip":"W-C-D-I: Viết, Dịch, Đưa lên, Dùng.","scenario":false},{"id":17,"q":"Biến khai báo ở cấp contract, dùng để duy trì trạng thái lâu dài, thuộc nhóm nào?","opts":["Tham số calldata","State variable","Global variable có sẵn","Local variable"],"ans":1,"topic":"solidity","exp":"State variable được khai báo ở cấp contract, lưu trong storage và tồn tại lâu dài giữa các giao dịch.","wrong":"Local variable chỉ sống trong hàm; global variable (msg, block, tx) do EVM cung cấp sẵn; calldata là vùng tham số chỉ đọc.","tip":"","scenario":false},{"id":18,"q":"Biểu thức nào cho biết địa chỉ của bên gọi hàm hiện tại?","opts":["balance","msg.sender","msg.value","block.timestamp"],"ans":1,"topic":"solidity","exp":"msg.sender là địa chỉ gọi trực tiếp hàm hiện tại (EOA hoặc contract khác).","wrong":"msg.value = lượng wei gửi kèm; block.timestamp = thời gian của block; balance là số dư của một address. Lưu ý: tx.origin là ví khởi tạo giao dịch – không dùng để phân quyền.","tip":"","scenario":false},{"id":19,"q":"Kiểu dữ liệu Solidity nào biểu diễn một tập giá trị hữu hạn được định nghĩa trước?","opts":["enum","string","address","bytes32"],"ans":0,"topic":"solidity","exp":"enum định nghĩa tập giá trị hữu hạn, vd: enum Status { Pending, Active, Closed }.","wrong":"string là chuỗi tùy ý, address là địa chỉ 20 byte, bytes32 là mảng byte cố định – đều không giới hạn tập giá trị đặt tên trước.","tip":"","scenario":false},{"id":20,"q":"Tham số mảng chỉ cần đọc từ lời gọi external nên ưu tiên vùng dữ liệu nào?","opts":["event log","calldata","storage","contract bytecode"],"ans":1,"topic":"solidity","exp":"calldata là vùng chỉ đọc chứa dữ liệu đầu vào của lời gọi external; dùng trực tiếp không cần sao chép nên rẻ gas nhất cho tham số mảng chỉ đọc.","wrong":"storage dành cho trạng thái lâu dài (ghi rất tốn gas); event log và bytecode không phải vùng chứa tham số.","tip":"Chỉ đọc + external → calldata.","scenario":false},{"id":21,"q":"Vùng dữ liệu nào duy trì trạng thái contract qua nhiều giao dịch?","opts":["calldata","storage","stack","memory"],"ans":1,"topic":"solidity","exp":"storage là vùng lưu trữ bền vững của contract, tồn tại qua nhiều giao dịch.","wrong":"stack và memory chỉ tồn tại trong một lần thực thi; calldata là dữ liệu đầu vào chỉ đọc.","tip":"","scenario":false},{"id":22,"q":"Đặc điểm của memory trong Solidity là gì?","opts":["Nhật ký sự kiện đã xác nhận","Dữ liệu đầu vào chỉ đọc","Dữ liệu tạm thời trong quá trình thực thi, không tự lưu lâu dài","Dữ liệu được lưu bền vững giữa các giao dịch"],"ans":2,"topic":"solidity","exp":"memory là vùng dữ liệu tạm thời, có thể sửa trong quá trình thực thi và bị giải phóng khi lời gọi kết thúc.","wrong":"A mô tả log/event, B mô tả calldata, D mô tả storage.","tip":"storage = ổ cứng, memory = RAM, calldata = phong bì thư chỉ đọc.","scenario":false},{"id":23,"q":"Struct có chức năng gì?","opts":["Chỉ định phiên bản compiler","Phát thông báo vào transaction log","Hạn chế quyền truy cập hàm","Nhóm các thuộc tính liên quan thành kiểu dữ liệu tự định nghĩa"],"ans":3,"topic":"solidity","exp":"struct nhóm các thuộc tính liên quan thành một kiểu dữ liệu tự định nghĩa, vd: struct Student { string name; uint age; }.","wrong":"Chỉ định compiler là pragma; phát thông báo vào log là event/emit; hạn chế quyền là visibility/modifier.","tip":"","scenario":false},{"id":24,"q":"Vì sao một array có thể được kết hợp với mapping trong Solidity?","opts":["Để ngăn mọi giao dịch mất gas","Để lưu danh sách khóa phục vụ việc duyệt các bản ghi","Để mapping tự chuyển thành kiểu string","Để thay thế constructor"],"ans":1,"topic":"solidity","exp":"mapping không duyệt (iterate) được và không biết mình có bao nhiêu key, nên người ta dùng thêm một array lưu danh sách key để có thể lặp qua các bản ghi.","wrong":"Kết hợp array không làm giao dịch hết tốn gas, không đổi kiểu mapping và không liên quan constructor.","tip":"mapping tra nhanh, array để duyệt.","scenario":true},{"id":25,"q":"Hàm cần được gọi trực tiếp trong contract hiện tại và contract con, nhưng không gọi được qua giao diện bên ngoài. Visibility phù hợp là gì?","opts":["internal","private","public","external"],"ans":0,"topic":"solidity","exp":"internal: gọi được trong contract hiện tại và các contract kế thừa (contract con), không gọi được từ bên ngoài.","wrong":"private không cho contract con gọi; public và external đều gọi được từ ngoài.","tip":"","scenario":true},{"id":26,"q":"Visibility nào giới hạn gọi trực tiếp một hàm trong chính contract khai báo nó?","opts":["private","public","external","internal"],"ans":0,"topic":"solidity","exp":"private chỉ cho phép gọi trong chính contract khai báo. Lưu ý: private chỉ giới hạn ở mức code – dữ liệu trên chain vẫn đọc được công khai.","wrong":"internal mở rộng cho contract con; public/external mở ra bên ngoài.","tip":"private ⊂ internal ⊂ public; external chỉ cho bên ngoài.","scenario":false},{"id":27,"q":"Một hàm chỉ tính kết quả từ tham số, cần được gọi trực tiếp trong contract con nhưng không công khai ra ngoài. Cặp từ khóa nào phù hợp nhất?","opts":["private pure","internal pure","public payable","external view"],"ans":1,"topic":"solidity","exp":"internal để contract con dùng được mà không công khai ra ngoài; pure vì hàm chỉ tính toán từ tham số, không đọc/ghi state.","wrong":"private không cho contract con; payable/public công khai và nhận ETH; external view công khai và đọc state.","tip":"","scenario":true},{"id":28,"q":"Một hàm chỉ đọc biến state và không thay đổi state nên được khai báo với mutability nào?","opts":["payable","nonpayable dùng để ghi state","pure","view"],"ans":3,"topic":"solidity","exp":"view: được đọc state nhưng không được thay đổi state.","wrong":"payable để nhận ETH; nonpayable (mặc định) dùng cho hàm ghi state; pure không đọc cũng không ghi state.","tip":"","scenario":false},{"id":29,"q":"Hàm deposit cần chấp nhận ETH gửi kèm. Từ khóa nào cần có?","opts":["payable","pure","private","indexed"],"ans":0,"topic":"solidity","exp":"Hàm phải có payable mới nhận được ETH gửi kèm (msg.value); thiếu payable thì giao dịch kèm ETH sẽ bị revert.","wrong":"pure/private/indexed không liên quan đến việc nhận ETH (indexed dùng cho tham số event).","tip":"","scenario":false},{"id":30,"q":"Hàm pure có đặc điểm nào?","opts":["Đọc state nhưng không được thay đổi state","Luôn cập nhật state khi được gọi","Có thể nhận ETH gửi kèm","Không đọc hoặc thay đổi state"],"ans":3,"topic":"solidity","exp":"pure không đọc và không thay đổi state – chỉ tính toán từ tham số và biến cục bộ.","wrong":"A mô tả view; B mô tả hàm ghi state; C mô tả payable.","tip":"view = nhìn, pure = không nhìn không chạm.","scenario":false},{"id":31,"q":"Constructor có vai trò gì?","opts":["Tự động cấp quyền cho mọi địa chỉ","Phát hiện giá thị trường","Thực thi lại mỗi lần gọi hàm public","Khởi tạo contract khi triển khai"],"ans":3,"topic":"solidity","exp":"constructor chạy đúng một lần khi deploy để khởi tạo contract (gán owner, giá trị ban đầu…).","wrong":"Constructor không tự cấp quyền cho mọi địa chỉ, không phát hiện giá và không chạy lại mỗi lần gọi hàm.","tip":"","scenario":false},{"id":32,"q":"assert() phù hợp nhất để kiểm tra loại điều kiện nào?","opts":["Điều kiện bất biến của logic nội bộ","Địa chỉ frontend có HTTPS","Giá gas có thấp hơn ngày hôm qua","Tên người dùng nhập vào có đúng chính tả"],"ans":0,"topic":"solidity","exp":"assert() dùng để kiểm tra bất biến (invariant) của logic nội bộ – điều kiện “không bao giờ được sai”. Nếu assert thất bại nghĩa là code có bug (Solidity ≥0.8 báo lỗi Panic).","wrong":"Các phương án còn lại là kiểm tra dữ liệu bên ngoài/ngoài chuỗi – không phải việc của assert (kiểm tra đầu vào dùng require).","tip":"require = kiểm tra người dùng; assert = kiểm tra chính mình.","scenario":false},{"id":33,"q":"require() thường được sử dụng với mục đích nào?","opts":["Kiểm tra điều kiện đầu vào hoặc quyền truy cập","Lưu trữ tham số chỉ đọc","Ghi nhật ký mà không kiểm tra điều kiện","Chọn người đề xuất block"],"ans":0,"topic":"solidity","exp":"require(điều_kiện, \"thông báo\") kiểm tra đầu vào, quyền truy cập (vd. chỉ owner), số dư…; sai thì revert và hoàn gas chưa dùng.","wrong":"require không lưu tham số, không phải công cụ ghi log và không chọn proposer.","tip":"","scenario":false},{"id":34,"q":"Trong modifier, ký hiệu _; biểu thị điều gì?","opts":["Lệnh xóa contract","Vị trí thực thi thân hàm được áp dụng modifier","Lệnh khai báo event","Lệnh tạo biến state mới"],"ans":1,"topic":"solidity","exp":"_; là vị trí thân hàm được chèn vào khi áp dụng modifier: code trước _; chạy trước thân hàm, code sau _; chạy sau.","wrong":"_; không xóa contract, không khai báo event hay biến state.","tip":"","scenario":false},{"id":35,"q":"Modifier nonReentrant có mục đích chính là gì?","opts":["Tự xác định giá thị trường token","Thay thế chữ ký số của giao dịch","Ngăn lời gọi lồng nhau vào các hàm được bảo vệ trong lúc đang thực thi","Tăng số dư tài khoản sau mỗi lần gọi"],"ans":2,"topic":"solidity","exp":"nonReentrant (vd. ReentrancyGuard của OpenZeppelin) đặt cờ khóa khi vào hàm; nếu có lời gọi lồng nhau quay lại (reentrancy) thì bị revert – chống kiểu tấn công như vụ The DAO (2016).","wrong":"Modifier này không định giá token, không thay chữ ký, không tăng số dư.","tip":"Kết hợp với mẫu Checks-Effects-Interactions.","scenario":false},{"id":36,"q":"Một hàm có hai modifier kiểm tra điều kiện trước ký hiệu _;. Modifier thứ nhất thành công nhưng modifier thứ hai gọi revert. Điều gì xảy ra?","opts":["Hàm tự chuyển thành pure rồi thực thi","Modifier thứ hai chỉ ghi cảnh báo và bỏ qua lỗi","Thân hàm không được thực thi và lời gọi bị hoàn tác","Thân hàm chạy vì modifier đầu tiên đã thành công"],"ans":2,"topic":"solidity","exp":"Các modifier chạy tuần tự; chỉ cần một revert là toàn bộ lời gọi bị hoàn tác và thân hàm không bao giờ được thực thi.","wrong":"Không có cơ chế “bỏ qua lỗi” hay tự chuyển thành pure; modifier đầu thành công không đủ.","tip":"","scenario":true},{"id":37,"q":"Từ khóa nào được dùng để phát một event đã khai báo?","opts":["pragma","mapping","returns","emit"],"ans":3,"topic":"solidity","exp":"Dùng emit để phát event, vd: emit Transfer(from, to, amount);","wrong":"pragma chỉ định phiên bản compiler; mapping là kiểu dữ liệu; returns khai báo giá trị trả về.","tip":"","scenario":false},{"id":38,"q":"Từ khóa indexed trong khai báo tham số event có tác dụng gì?","opts":["Tự cập nhật storage khi đọc log","Thay thế chữ ký số giao dịch","Thay đổi phạm vi truy cập của hàm","Hỗ trợ lọc và tìm log theo tham số được đánh chỉ mục"],"ans":3,"topic":"solidity","exp":"Tham số indexed được lưu vào topics của log, cho phép lọc/tìm log theo giá trị đó (tối đa 3 tham số indexed với event thông thường).","wrong":"indexed không cập nhật storage, không thay chữ ký và không liên quan visibility.","tip":"","scenario":false},{"id":39,"q":"Event trong Solidity chủ yếu được dùng để làm gì?","opts":["Thay thế dữ liệu giao dịch đã ký","Ghi nhận sự kiện vào log để ứng dụng bên ngoài theo dõi","Tự động cấp quyền cho caller","Lưu state theo khóa để contract truy xuất như mapping"],"ans":1,"topic":"solidity","exp":"Event ghi dữ liệu vào log của transaction receipt để ứng dụng bên ngoài (frontend, indexer như The Graph) theo dõi với chi phí rẻ hơn storage.","wrong":"Contract KHÔNG đọc lại được log nên event không thay thế mapping/storage; event cũng không cấp quyền hay thay dữ liệu đã ký.","tip":"","scenario":false},{"id":40,"q":"Thao tác nào thường tốn gas đáng kể hơn tính toán đơn giản?","opts":["Đọc một biến cục bộ","Tính một phép cộng đơn giản","Ghi dữ liệu vào storage","Sử dụng tham số đã có trong calldata"],"ans":2,"topic":"solidity","exp":"Ghi storage (SSTORE) là thao tác đắt nhất phổ biến: ~20.000 gas khi ghi một slot mới từ 0, trong khi phép cộng chỉ ~3 gas.","wrong":"Đọc biến cục bộ, phép cộng hay dùng calldata đều rất rẻ.","tip":"Tối ưu gas = hạn chế ghi storage.","scenario":false},{"id":41,"q":"Một đặc trưng của Public Blockchain là gì?","opts":["Mọi giao dịch đều cần giám đốc phê duyệt","Người dùng có thể tham gia mạng công khai theo quy tắc giao thức","Một doanh nghiệp duy nhất quyết định mọi quyền truy cập","Chỉ nhân viên được CA nội bộ cấp quyền mới tham gia"],"ans":1,"topic":"phan-loai","exp":"Public blockchain là permissionless: ai cũng tham gia được (chạy node, gửi giao dịch) theo quy tắc giao thức, vd Bitcoin, Ethereum.","wrong":"Các phương án còn lại mô tả mạng có cấp phép (private/permissioned).","tip":"","scenario":false},{"id":42,"q":"Trong Private Blockchain, Node Admission nhằm mục đích gì?","opts":["Kiểm soát node nào được phép gia nhập mạng","Tăng số token bằng mint tự động","Thay thế toàn bộ hệ thống quản lý khóa","Tạo bằng chứng ZK cho mọi giao dịch"],"ans":0,"topic":"phan-loai","exp":"Node Admission kiểm soát node nào được phép gia nhập mạng (vd. phải có chứng chỉ do CA/MSP cấp).","wrong":"Không liên quan mint token, quản lý khóa hay ZK proof.","tip":"","scenario":false},{"id":43,"q":"Một mạng permissioned cho phép một thành viên truy cập mạng nhưng không cho phép thành viên đó phê duyệt giao dịch. Hai cơ chế nào cần được phân biệt?","opts":["Gas Limit và Gas Price","Bytecode và ABI","Quyền gia nhập mạng và quyền thao tác theo vai trò","Lock và Mint"],"ans":2,"topic":"phan-loai","exp":"Cần phân biệt quyền gia nhập mạng (admission/xác thực – được vào) với quyền thao tác theo vai trò (authorization/RBAC – được làm gì, vd phê duyệt).","wrong":"Các cặp còn lại (Gas Limit/Price, Bytecode/ABI, Lock/Mint) không liên quan phân quyền.","tip":"Được vào nhà ≠ được ký giấy tờ.","scenario":true},{"id":44,"q":"Multi-signature yêu cầu điều kiện gì trước khi thực thi giao dịch?","opts":["Chỉ cần đủ phí gas","Mọi người dùng phải công khai khóa riêng","Chỉ cần một chữ ký bất kỳ trong mọi trường hợp","Đạt ngưỡng chữ ký hợp lệ theo chính sách"],"ans":3,"topic":"phan-loai","exp":"Multi-signature (M-of-N, vd 2-of-3) yêu cầu đủ ngưỡng chữ ký hợp lệ theo chính sách trước khi thực thi.","wrong":"Phí gas không thay chữ ký; không bao giờ công khai khóa riêng; “một chữ ký bất kỳ” là ví thường.","tip":"","scenario":false},{"id":45,"q":"RBAC phân quyền dựa trên yếu tố nào?","opts":["Vai trò được gán cho người dùng","Giá thị trường của tài sản","Thời gian tạo block","Số lượng giao dịch trong mempool"],"ans":0,"topic":"phan-loai","exp":"RBAC (Role-Based Access Control) gán quyền cho vai trò (admin, auditor, minter…) rồi gán vai trò cho người dùng, vd AccessControl của OpenZeppelin.","wrong":"Giá tài sản, thời gian tạo block hay số giao dịch mempool không phải căn cứ phân quyền.","tip":"","scenario":false},{"id":46,"q":"Zero-Knowledge Proof giúp xác minh điều gì theo mô hình Hybrid Blockchain?","opts":["Hash luôn giải mã được thành dữ liệu gốc","Mọi thông tin bí mật đều phải công khai","Một mệnh đề có thể được chứng minh mà không cần tiết lộ dữ liệu bí mật liên quan","Chỉ node trung tâm mới được xác minh"],"ans":2,"topic":"phan-loai","exp":"ZKP cho phép chứng minh một mệnh đề là đúng mà không tiết lộ dữ liệu bí mật – trong Hybrid Blockchain giúp kiểm chứng công khai trong khi dữ liệu nhạy cảm vẫn ở phần riêng tư.","wrong":"Hash là hàm một chiều, không giải mã được; ZKP chính là để KHÔNG phải công khai bí mật; ai cũng xác minh được, không chỉ node trung tâm.","tip":"","scenario":false},{"id":47,"q":"Hybrid Blockchain kết hợp các thành phần công khai và riêng tư nhằm mục đích gì?","opts":["Loại bỏ mọi kiểm soát truy cập","Đưa mọi dữ liệu bí mật lên mạng công khai","Thay thế toàn bộ hash bằng mật khẩu","Cân bằng nhu cầu bảo mật dữ liệu và khả năng kiểm chứng"],"ans":3,"topic":"phan-loai","exp":"Hybrid kết hợp phần private (bảo mật dữ liệu, kiểm soát truy cập) với phần public (minh bạch, kiểm chứng được) để cân bằng hai nhu cầu.","wrong":"Hybrid không bỏ kiểm soát truy cập, không đưa bí mật lên public và không thay hash bằng mật khẩu.","tip":"","scenario":false},{"id":48,"q":"Consortium Blockchain có đặc điểm quản trị nào?","opts":["Một người dùng duy nhất tự quyết định mọi việc","Nhiều tổ chức cùng quản trị theo quy tắc chung","Mọi node đều được gia nhập không cần cấp quyền","Không có cơ chế quản trị"],"ans":1,"topic":"phan-loai","exp":"Consortium do nhiều tổ chức cùng quản trị theo quy tắc chung (vd liên minh ngân hàng, chuỗi cung ứng dùng Hyperledger Fabric, R3 Corda).","wrong":"Một người quyết định = tập trung; ai cũng vào không cần cấp quyền = public; consortium luôn có cơ chế quản trị.","tip":"","scenario":false},{"id":49,"q":"Endorsement Policy trong Consortium Blockchain chủ yếu quy định gì?","opts":["Thời gian lưu biến memory","Số byte của private key","Mức giá token trên sàn spot","Các bên cần xác nhận giao dịch theo chính sách"],"ans":3,"topic":"phan-loai","exp":"Endorsement Policy (vd trong Hyperledger Fabric) quy định những tổ chức/peer nào phải xác nhận (endorse) giao dịch, vd “AND(Org1, Org2)” hoặc “2 trong 3 tổ chức”.","wrong":"Không liên quan memory, độ dài khóa hay giá token.","tip":"","scenario":false},{"id":50,"q":"Private Data Collection giúp các thành viên consortium làm gì?","opts":["Loại bỏ nhu cầu xác thực giao dịch","Công khai toàn bộ dữ liệu cho mọi người","Chuyển mọi dữ liệu sang public blockchain","Chỉ chia sẻ dữ liệu chi tiết với nhóm được phép"],"ans":3,"topic":"phan-loai","exp":"Private Data Collection cho phép chỉ một nhóm thành viên được phép giữ dữ liệu chi tiết; sổ cái chung chỉ lưu hash để các bên khác vẫn kiểm chứng được.","wrong":"PDC không bỏ xác thực giao dịch và chính là để KHÔNG công khai dữ liệu.","tip":"","scenario":false},{"id":51,"q":"PBFT hướng đến mục tiêu nào?","opts":["Yêu cầu tất cả node luôn trung thực","Đạt đồng thuận ngay cả khi một số node có hành vi Byzantine trong giới hạn","Loại bỏ hoàn toàn trao đổi thông điệp giữa node","Tăng nguồn cung token khi mạng lỗi"],"ans":1,"topic":"phan-loai","exp":"PBFT đạt đồng thuận khi có tới f node Byzantine (gian lận/lỗi tùy ý) với điều kiện n ≥ 3f + 1, qua 3 pha pre-prepare → prepare → commit, cho finality ngay lập tức.","wrong":"PBFT chính là để chịu được node không trung thực; nó trao đổi rất nhiều thông điệp (O(n²)) nên hợp với mạng permissioned ít node; không liên quan nguồn cung token.","tip":"n ≥ 3f + 1: 4 node chịu được 1 node xấu.","scenario":false},{"id":52,"q":"Điểm khác biệt điển hình của Sidechain so với Layer 2 Rollup là gì?","opts":["Sidechain có cơ chế đồng thuận riêng; Rollup dựa vào Layer 1 để xác minh hoặc giải quyết tranh chấp","Sidechain luôn là public; Rollup luôn là private","Sidechain và Rollup đều không liên quan đến chain khác","Sidechain không có giao dịch; Rollup chỉ lưu NFT"],"ans":0,"topic":"mo-rong","exp":"Sidechain là chain độc lập có validator/đồng thuận riêng (bảo mật tự lo); Rollup đăng dữ liệu/bằng chứng lên Layer 1 và dựa vào L1 để xác minh hoặc giải quyết tranh chấp (kế thừa bảo mật L1).","wrong":"Cả hai không gắn với public/private; cả hai đều kết nối với chain khác; cả hai đều xử lý giao dịch.","tip":"","scenario":false},{"id":53,"q":"TPS là chỉ số phản ánh điều gì?","opts":["Thời gian giữ private key","Tỷ lệ chữ ký hợp lệ của một ví","Số giao dịch xử lý trong một giây","Số token mỗi tài khoản sở hữu"],"ans":2,"topic":"mo-rong","exp":"TPS (Transactions Per Second) = số giao dịch xử lý mỗi giây; vd Bitcoin ~7 TPS, Ethereum L1 khoảng 15–30 TPS.","wrong":"Các phương án còn lại không phải chỉ số thông lượng.","tip":"","scenario":false},{"id":54,"q":"Mục đích chính của Layer 2 là gì?","opts":["Xóa mọi quy tắc đồng thuận của Layer 1","Thay private key bằng mật khẩu công khai","Mở rộng khả năng xử lý, giảm chi phí trong khi tận dụng Layer 1","Chỉ phục vụ việc tạo địa chỉ ví"],"ans":2,"topic":"mo-rong","exp":"Layer 2 xử lý giao dịch ngoài L1 để tăng thông lượng, giảm phí, nhưng vẫn neo bảo mật vào Layer 1.","wrong":"L2 không xóa quy tắc đồng thuận L1, không thay khóa bằng mật khẩu và không chỉ để tạo ví.","tip":"","scenario":false},{"id":55,"q":"Scaling trong blockchain hướng đến mục tiêu nào?","opts":["Tăng kích thước private key","Tăng khả năng đáp ứng khi nhu cầu giao dịch tăng","Chuyển tất cả ứng dụng thành ví lưu ký","Loại bỏ mọi bước xác thực"],"ans":1,"topic":"mo-rong","exp":"Scaling là tăng khả năng đáp ứng (thông lượng, độ trễ, chi phí) khi nhu cầu giao dịch tăng – on-chain (sharding, tham số block) hoặc off-chain (L2, state channel).","wrong":"Không phải tăng độ dài khóa, ép ví lưu ký hay bỏ xác thực.","tip":"","scenario":false},{"id":56,"q":"Rollup giảm lượng công việc phải xử lý trực tiếp trên Layer 1 bằng cách nào?","opts":["Tạo một Layer 1 mới cho mỗi giao dịch","Gửi private key của mọi người dùng lên Layer 1","Không lưu bất kỳ dữ liệu hay cam kết nào trên Layer 1","Xử lý nhiều giao dịch và gộp chúng thành batch"],"ans":3,"topic":"mo-rong","exp":"Rollup thực thi nhiều giao dịch ngoài L1, gộp thành batch, nén và đăng dữ liệu (calldata/blob từ EIP-4844) cùng cam kết trạng thái lên L1.","wrong":"Rollup không tạo L1 mới, không gửi private key và VẪN lưu dữ liệu/cam kết trên L1 (đó là điểm khác sidechain).","tip":"","scenario":false},{"id":57,"q":"Một giải pháp gửi batch lên Layer 1 kèm bằng chứng xác minh tính hợp lệ của kết quả, thay vì dựa vào thời gian khiếu nại. Giải pháp phù hợp với cơ chế nào?","opts":["ZK Rollup","Private Blockchain đơn lẻ","Optimistic Rollup","Mempool truyền thống"],"ans":0,"topic":"mo-rong","exp":"Gửi batch kèm bằng chứng hợp lệ (validity proof – SNARK/STARK) thay vì chờ thời gian khiếu nại là đặc trưng của ZK Rollup.","wrong":"Optimistic Rollup dựa vào challenge period; private chain và mempool không phải giải pháp mở rộng kiểu này.","tip":"ZK = chứng minh trước; Optimistic = tin trước, kiện sau.","scenario":true},{"id":58,"q":"Optimistic Rollup sử dụng cơ chế nào để xử lý khả năng kết quả không hợp lệ?","opts":["Chỉ dùng chữ ký của người nhận","Tự động mint thêm token để bù sai lệch","Bỏ qua mọi tranh chấp sau khi gửi batch","Khoảng thời gian challenge và fraud proof"],"ans":3,"topic":"mo-rong","exp":"Optimistic Rollup giả định batch đúng; trong khoảng thời gian challenge (thường ~7 ngày) ai cũng có thể nộp fraud proof để bác bỏ kết quả sai (vd Arbitrum, Optimism, Base).","wrong":"Không chỉ dựa vào chữ ký người nhận, không mint bù và không bỏ qua tranh chấp.","tip":"","scenario":false},{"id":59,"q":"ZK Rollup dùng loại bằng chứng nào để Layer 1 kiểm tra tính đúng đắn của kết quả?","opts":["Private key của sequencer","Validity proof","Biên lai giấy","Mật khẩu tài khoản người dùng"],"ans":1,"topic":"mo-rong","exp":"ZK Rollup dùng validity proof để L1 xác minh tính đúng của chuyển đổi trạng thái (vd zkSync, Starknet, Scroll, Linea).","wrong":"Private key sequencer, biên lai giấy, mật khẩu không phải bằng chứng mật mã.","tip":"","scenario":false},{"id":60,"q":"Blockchain Trilemma đề cập đến sự đánh đổi giữa ba mục tiêu nào?","opts":["Wallet, Oracle, Frontend","Storage, Memory, Calldata","Mint, Burn, Transfer","Scalability, Security, Decentralization"],"ans":3,"topic":"mo-rong","exp":"Blockchain Trilemma (Vitalik Buterin): đánh đổi giữa Scalability (mở rộng), Security (an toàn), Decentralization (phi tập trung).","wrong":"Các bộ ba còn lại là các nhóm khái niệm khác (kiến trúc DApp, vùng dữ liệu Solidity, thao tác token).","tip":"S-S-D.","scenario":false},{"id":61,"q":"Blockchain Trilemma nên được hiểu như thế nào?","opts":["Ba mục tiêu có sự đánh đổi trong thiết kế","Mọi blockchain bắt buộc chỉ đạt đúng hai mục tiêu","Tất cả blockchain đạt tối đa cả ba mục tiêu không có đánh đổi","Chỉ có phí gas và kích thước block là quan trọng"],"ans":0,"topic":"mo-rong","exp":"Trilemma là sự đánh đổi trong thiết kế – tăng mạnh mục tiêu này thường khiến mục tiêu khác khó đạt, chứ không phải định luật “chỉ được chọn đúng 2”.","wrong":"B quá cứng nhắc; C phủ nhận đánh đổi; D bỏ qua bản chất vấn đề.","tip":"","scenario":false},{"id":62,"q":"Đặc điểm chính của fungible token là gì?","opts":["Mỗi đơn vị luôn có danh tính duy nhất không thể thay thế","Không thể chuyển giữa các tài khoản","Các đơn vị cùng loại có thể thay thế cho nhau theo giá trị đơn vị","Chỉ có thể tồn tại ngoài blockchain"],"ans":2,"topic":"token","exp":"Fungible token (vd ERC-20): các đơn vị cùng loại thay thế được cho nhau – 1 USDC này = 1 USDC kia.","wrong":"A mô tả NFT; token chuyển được giữa tài khoản và tồn tại trên blockchain.","tip":"","scenario":false},{"id":63,"q":"Tokenization có mục tiêu chính nào?","opts":["Chuyển mọi dữ liệu ra khỏi blockchain","Tự động loại bỏ nghĩa vụ pháp lý","Thay thế mọi tài sản bằng private key","Biểu diễn tài sản hoặc quyền liên quan dưới dạng token trên blockchain"],"ans":3,"topic":"token","exp":"Tokenization biểu diễn tài sản hoặc quyền (bất động sản, trái phiếu, vàng – RWA) dưới dạng token trên blockchain để dễ chia nhỏ, giao dịch, kiểm chứng.","wrong":"Không đưa dữ liệu ra khỏi chain, không xóa nghĩa vụ pháp lý, không thay tài sản bằng private key.","tip":"","scenario":false},{"id":64,"q":"Một hệ thống token hóa ghi nhận token chính xác trên blockchain nhưng không có cơ chế kiểm chứng tài sản gốc ngoài chuỗi. Rủi ro còn lại là gì?","opts":["Mempool không thể tiếp nhận giao dịch","EVM không thể thực thi bytecode","Token có thể không phản ánh tài sản hoặc quyền thực tế ngoài chuỗi","Mọi chữ ký số tự động mất hiệu lực"],"ans":2,"topic":"token","exp":"Blockchain chỉ đảm bảo dữ liệu trên chuỗi; nếu không có kiểm chứng ngoài chuỗi (lưu ký, kiểm toán, proof of reserve, pháp lý) thì token có thể không phản ánh tài sản/quyền thật.","wrong":"Thiếu kiểm chứng ngoài chuỗi không làm mempool, EVM hay chữ ký số ngừng hoạt động.","tip":"On-chain đúng ≠ off-chain đúng.","scenario":true},{"id":65,"q":"Đặc điểm phân biệt NFT với fungible token là gì?","opts":["NFT bắt buộc phải là ảnh kỹ thuật số","NFT không thể được chuyển giao","Mỗi NFT có định danh riêng và không mặc nhiên thay thế tương đương","Mỗi NFT luôn có giá bằng một đơn vị tiền tệ"],"ans":2,"topic":"token","exp":"NFT (vd ERC-721) có tokenId duy nhất, mỗi token khác biệt, không mặc nhiên thay thế tương đương.","wrong":"NFT không bắt buộc là ảnh (vé, chứng chỉ, tên miền…), vẫn chuyển giao được và giá không cố định.","tip":"","scenario":false},{"id":66,"q":"Trong DAO dùng token-based voting, GOV thường đại diện cho điều gì?","opts":["Quyền biểu quyết theo cơ chế quản trị","Private Key của người tạo DAO","Gas fee cố định cho mọi giao dịch","Mã hash của block mới nhất"],"ans":0,"topic":"token","exp":"Token GOV là governance token: đại diện quyền biểu quyết đề xuất của DAO (thường 1 token = 1 phiếu).","wrong":"Không phải private key, gas fee hay hash block.","tip":"","scenario":false},{"id":67,"q":"Vì sao một DAO có thể chưa phi tập trung hoàn toàn?","opts":["Mọi DAO đều không có thành viên","Mọi phiếu biểu quyết đều phải có cùng trọng số","Token biểu quyết có thể tập trung ở ít người hoặc vẫn có quyền admin/multisig","DAO không thể dùng smart contract"],"ans":2,"topic":"token","exp":"DAO có thể chưa phi tập trung thật vì token biểu quyết tập trung ở ít “cá voi”, hoặc đội ngũ vẫn giữ quyền admin/multisig để nâng cấp, tạm dừng contract.","wrong":"DAO có thành viên, dùng smart contract và trọng số phiếu thường theo số token chứ không bắt buộc bằng nhau.","tip":"","scenario":true},{"id":68,"q":"Phishing trong hệ sinh thái blockchain chủ yếu khai thác yếu tố nào?","opts":["Cách tính hash của block header","Tính xác định của EVM","Sự tin tưởng của người dùng để lấy thông tin hoặc dụ ký giao dịch","Cơ chế lưu trữ calldata"],"ans":2,"topic":"bao-mat","exp":"Phishing là tấn công phi kỹ thuật (social engineering): web giả, airdrop giả, tin nhắn giả… lợi dụng sự tin tưởng để lấy seed phrase hoặc dụ ký giao dịch/approve độc hại.","wrong":"Phishing không tấn công thuật toán hash, tính xác định của EVM hay calldata.","tip":"","scenario":false},{"id":69,"q":"Khi private key bị đánh cắp, vì sao tài sản có thể bị chuyển đi?","opts":["Kẻ giữ khóa có thể tạo chữ ký hợp lệ cho giao dịch","Mạng ngừng kiểm tra chữ ký","Địa chỉ ví tự động đổi thành địa chỉ validator","Mọi block cũ tự động bị xóa"],"ans":0,"topic":"bao-mat","exp":"Ai giữ private key thì tạo được chữ ký hợp lệ; mạng chỉ kiểm tra chữ ký nên chấp nhận giao dịch – và giao dịch blockchain không đảo ngược được.","wrong":"Mạng không ngừng kiểm tra chữ ký; địa chỉ không đổi; block cũ không bị xóa.","tip":"Not your keys, not your coins.","scenario":false},{"id":70,"q":"Rủi ro khi Frontend hoặc DNS của DApp bị chiếm quyền là gì?","opts":["Mọi giao dịch cũ bị đảo ngược","Người dùng có thể bị dẫn dụ ký giao dịch hoặc cấp quyền độc hại","EVM tự động thay đổi quy tắc thực thi","Mọi private key trên blockchain tự bị xóa"],"ans":1,"topic":"bao-mat","exp":"Contract có thể vẫn an toàn, nhưng frontend/DNS bị chiếm có thể hiển thị giao diện giả, đổi địa chỉ contract, dụ người dùng ký giao dịch hoặc cấp quyền (approve) cho kẻ tấn công.","wrong":"Giao dịch cũ không bị đảo ngược; EVM và private key không bị ảnh hưởng.","tip":"","scenario":false},{"id":71,"q":"Oracle đảm nhiệm vai trò gì trong hệ sinh thái Smart Contract?","opts":["Trực tiếp thay thế cơ chế đồng thuận","Cung cấp dữ liệu từ bên ngoài blockchain cho contract","Lưu private key của tất cả người dùng","Biên dịch Solidity thành bytecode"],"ans":1,"topic":"bao-mat","exp":"Oracle đưa dữ liệu ngoài chuỗi (giá tài sản, thời tiết, kết quả thể thao, số ngẫu nhiên…) vào smart contract, vd Chainlink.","wrong":"Oracle không thay đồng thuận, không lưu private key, không biên dịch Solidity.","tip":"","scenario":false},{"id":72,"q":"Rủi ro chính khi cơ chế xác thực của Bridge bị lỗi là gì?","opts":["Tài sản có thể được phát hành hoặc giải phóng trái phép","Mọi địa chỉ ví mất khả năng tạo chữ ký","Mọi node bắt buộc phải lưu private key người dùng","Solidity không còn biên dịch được"],"ans":0,"topic":"bao-mat","exp":"Bridge thường khóa tài sản ở chain A và phát hành tương ứng ở chain B; nếu xác thực lỗi, kẻ tấn công có thể mint/giải phóng tài sản không có bảo chứng (các vụ lớn: Ronin, Wormhole, Nomad năm 2022).","wrong":"Lỗi bridge không làm ví mất khả năng ký, không buộc node lưu khóa, không ảnh hưởng compiler.","tip":"","scenario":false},{"id":73,"q":"Blockchain Bridge có mục tiêu chính nào?","opts":["Mã hóa seed phrase của người dùng","Thay thế mọi validator bằng một ví","Hỗ trợ chuyển tài sản hoặc thông tin giữa các blockchain","Chỉ xử lý giao dịch trong một contract"],"ans":2,"topic":"bao-mat","exp":"Bridge giúp chuyển tài sản hoặc thông điệp giữa các blockchain (Lock & Mint / Burn & Release).","wrong":"Không phải mã hóa seed phrase, thay validator hay chỉ chạy trong một contract.","tip":"","scenario":false},{"id":74,"q":"Trong blockchain dùng Proof of Work, tấn công 51% liên quan đến yếu tố nào?","opts":["Sự chi phối sức mạnh đào của mạng","Số lượng tham số indexed trong event","Khả năng truy cập biến private trong Solidity","Số lượng token ERC-721 được phát hành"],"ans":0,"topic":"bao-mat","exp":"Tấn công 51% trong PoW là khi một bên kiểm soát >50% sức mạnh đào (hashrate), có thể viết lại chuỗi gần đây, double-spend, chặn giao dịch – nhưng không tạo được chữ ký để lấy tài sản của ví khác.","wrong":"Event, biến private hay số lượng ERC-721 không liên quan đồng thuận.","tip":"","scenario":false},{"id":75,"q":"Eclipse Attack tác động trực tiếp lên thành phần nào?","opts":["Tỷ lệ tài sản bảo chứng của token","Kết nối và nguồn thông tin P2P của node nạn nhân","Cú pháp khai báo biến Solidity","Hệ thống phân quyền trong smart contract"],"ans":1,"topic":"bao-mat","exp":"Eclipse Attack chiếm toàn bộ kết nối P2P của một node nạn nhân, cô lập và cung cấp cho nó góc nhìn sai về mạng (tiền đề cho double-spend, lãng phí hashrate).","wrong":"Không liên quan tỷ lệ bảo chứng, cú pháp Solidity hay phân quyền contract.","tip":"Eclipse = nhật thực: che khuất node khỏi mạng thật.","scenario":false},{"id":76,"q":"Trong BSSC, tiêu chuẩn nào tập trung vào vòng đời khóa mật mã?","opts":["KMS","TIS","BTL","NOS"],"ans":0,"topic":"bao-mat","exp":"KMS (Key Management Standard) tập trung vào vòng đời khóa mật mã: sinh, lưu trữ, sử dụng, sao lưu, xoay vòng, hủy khóa.","wrong":"TIS, BTL, NOS tập trung các mảng khác (NOS = vận hành node).","tip":"","scenario":false},{"id":77,"q":"Trong BSSC, tiêu chuẩn nào tập trung vào phát triển, kiểm thử và đánh giá an toàn Smart Contract?","opts":["NOS","SCS","KMS","GSP"],"ans":1,"topic":"bao-mat","exp":"SCS (Smart Contract Security) tập trung vào phát triển, kiểm thử và đánh giá an toàn smart contract.","wrong":"NOS = vận hành node, KMS = quản lý khóa; GSP không phải tiêu chuẩn về smart contract.","tip":"","scenario":false},{"id":78,"q":"Trong BSSC, tiêu chuẩn nào tập trung vào vận hành node an toàn?","opts":["TIS","KMS","BTL","NOS"],"ans":3,"topic":"bao-mat","exp":"NOS (Node Operation Standard) tập trung vào vận hành node an toàn.","wrong":"KMS = khóa; TIS, BTL không phải tiêu chuẩn vận hành node.","tip":"","scenario":false},{"id":79,"q":"Một đơn vị lưu ký tài sản số đã triển khai hệ thống quản lý an toàn thông tin chung, nhưng muốn đánh giá chuyên sâu việc tạo, lưu và hủy khóa blockchain. Tiêu chuẩn BSSC nào phù hợp nhất?","opts":["NOS","BTL","TIS","KMS"],"ans":3,"topic":"bao-mat","exp":"Hệ thống ISMS chung (kiểu ISO/IEC 27001) đã có, nhu cầu là đánh giá chuyên sâu việc tạo – lưu – hủy khóa blockchain → KMS.","wrong":"NOS (node), TIS, BTL không tập trung vào vòng đời khóa.","tip":"Thấy ‘khóa’ → KMS.","scenario":true},{"id":80,"q":"Khung NIST CSF 2.0 gồm nhóm chức năng nào?","opts":["Lock, Mint, Burn, Release","Receive, Verify, Broadcast, Finality","Govern, Identify, Protect, Detect, Respond, Recover","Write, Compile, Deploy, Interact"],"ans":2,"topic":"bao-mat","exp":"NIST CSF 2.0 (2024) gồm 6 chức năng: Govern, Identify, Protect, Detect, Respond, Recover (bổ sung Govern so với bản 1.1).","wrong":"A là thao tác bridge/token; B là luồng giao dịch P2P; D là quy trình Remix.","tip":"G-I-P-D-R-R.","scenario":false}]};
+const Q = DATA.questions, T = DATA.topics, L = "ABCD";
+const byId = Object.fromEntries(Q.map(q => [q.id, q]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "bc80-v1";
+let S = {res:{}, mark:[], hist:[]};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const record = (id, ok) => { const r = S.res[id] || {c:0, w:0}; ok ? r.c++ : r.w++; r.last = ok ? 1 : 0; S.res[id] = r; };
+const isMk = id => S.mark.includes(id);
+const toggleMk = id => { S.mark = isMk(id) ? S.mark.filter(x => x !== id) : S.mark.concat(id); save(); };
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const topicOpts = sel => Object.entries(T).map(([k, v]) => `<option value="${k}" ${sel === k ? "selected" : ""}>${esc(v)}</option>`).join("");
+const view = document.getElementById("view");
+let mode = "practice";
+
+/* ---------- Luyện tập ---------- */
+S.pref = Object.assign({random:false, shuf:true, examShuf:true}, S.pref);
+const P = {filter:"all", random:S.pref.random, shuf:S.pref.shuf, list:[], i:0, order:{}, picked:{}, custom:null};
+function buildList(keepId) {
+  let ids = Q.map(q => q.id);
+  const f = P.filter;
+  if (f === "wrong") ids = ids.filter(id => S.res[id] && S.res[id].last === 0);
+  else if (f === "marked") ids = ids.filter(isMk);
+  else if (f === "unseen") ids = ids.filter(id => !S.res[id]);
+  else if (f === "custom") ids = P.custom || [];
+  else if (f !== "all") ids = ids.filter(id => byId[id].topic === f);
+  if (P.random) ids = shuffle(ids);
+  P.list = ids; P.picked = {}; P.order = {};
+  P.i = keepId && ids.includes(keepId) ? ids.indexOf(keepId) : 0;
+}
+function optOrder(id, shuf, store) { if (!store[id]) store[id] = shuf ? shuffle([0,1,2,3]) : [0,1,2,3]; return store[id]; }
+function renderPractice() {
+  const id = P.list[P.i], q = byId[id];
+  const filt = `<select id="pf" aria-label="Lọc câu hỏi">
+    <option value="all">Tất cả 80 câu</option>${topicOpts(P.filter)}
+    <option value="wrong" ${P.filter==="wrong"?"selected":""}>Câu đang sai</option>
+    <option value="marked" ${P.filter==="marked"?"selected":""}>Câu đã đánh dấu</option>
+    <option value="unseen" ${P.filter==="unseen"?"selected":""}>Câu chưa làm</option>
+    ${P.custom ? `<option value="custom" ${P.filter==="custom"?"selected":""}>Câu sai của đề vừa thi</option>` : ""}</select>
+    <button class="chip ${P.random?"on":""}" id="pr" aria-pressed="${P.random}">${P.random?"✓ ":""}Đảo thứ tự câu</button>
+    <button class="chip ${P.shuf?"on":""}" id="ps" aria-pressed="${P.shuf}">${P.shuf?"✓ ":""}Đảo đáp án</button>`;
+  if (!q) { view.innerHTML = `<div class="bar">${filt}</div><div class="card empty">Không có câu nào trong mục này. Chọn bộ lọc khác nhé.</div>`; bindPracticeBar(); paintGrid(); return; }
+  const ord = optOrder(id, P.shuf, P.order), picked = P.picked[id];
+  const done = picked !== undefined;
+  const opts = ord.map((oi, k) => {
+    let cls = "";
+    if (done) { if (oi === q.ans) cls = "right"; else if (oi === picked) cls = "wrong"; }
+    return `<button class="opt ${cls}" data-o="${oi}" ${done?"disabled":""}><span class="L">${L[k]}</span><span>${esc(q.opts[oi])}</span></button>`;
+  }).join("");
+  const okL = L[ord.indexOf(q.ans)];
+  const exp = done ? `<div class="exp" role="status"><div class="verdict ${picked===q.ans?"ok":"bad"}">${picked===q.ans?"Chính xác!":"Chưa đúng – đáp án là "+okL}</div>
+    <p>${esc(q.exp)}</p><p><b>Loại trừ:</b> ${esc(q.wrong)}</p>${q.tip?`<p class="tip">Mẹo: ${esc(q.tip)}</p>`:""}</div>` : "";
+  view.innerHTML = `<div class="bar">${filt}</div>
+  <article class="card">
+    <div class="qmeta"><span class="qnum">Câu ${q.id}</span><span class="tag">${esc(T[q.topic])}</span>${q.scenario?'<span class="tag sc">Tình huống</span>':""}
+      <button class="mkbtn ${isMk(id)?"on":""}" id="mk">${isMk(id)?"★ Đã đánh dấu":"☆ Đánh dấu"}</button></div>
+    <p class="qtext">${esc(q.q)}</p><div class="opts">${opts}</div>${exp}
+    <div class="nav"><button class="btn" id="prev" ${P.i===0?"disabled":""}>‹ Trước</button><span class="grow pos">${P.i+1} / ${P.list.length}</span>
+      <button class="btn ${done?"pri":""}" id="next" ${P.i>=P.list.length-1?"disabled":""}>Câu tiếp ›</button></div>
+    <div class="kbd">Phím tắt: A–D hoặc 1–4 để chọn, ← → để chuyển câu.</div>
+  </article>`;
+  bindPracticeBar();
+  view.querySelectorAll(".opt").forEach(b => b.onclick = () => answerPractice(+b.dataset.o));
+  document.getElementById("mk").onclick = () => { toggleMk(id); renderPractice(); };
+  document.getElementById("prev").onclick = () => { P.i--; renderPractice(); };
+  document.getElementById("next").onclick = () => { P.i++; renderPractice(); };
+  paintGrid(id);
+}
+function answerPractice(oi) {
+  const id = P.list[P.i]; if (P.picked[id] !== undefined) return;
+  P.picked[id] = oi; record(id, oi === byId[id].ans); save(); renderPractice(); paintSide();
+}
+function bindPracticeBar() {
+  document.getElementById("pf").onchange = e => { P.filter = e.target.value; buildList(); renderPractice(); };
+  document.getElementById("pr").onclick = () => { P.random = S.pref.random = !P.random; save(); buildList(); renderPractice(); };
+  document.getElementById("ps").onclick = () => { P.shuf = S.pref.shuf = !P.shuf; save(); P.order = {}; P.picked = {}; renderPractice(); };
+}
+
+/* ---------- Thi thử ---------- */
+let E = {stage:"setup", n:40, min:30, scope:"all", shuf:S.pref.examShuf, ids:[], order:{}, ans:{}, i:0, end:0, start:0, tick:null, confirm:false, rvFilter:"wrong"};
+function renderExam() {
+  if (E.stage === "setup") return renderSetup();
+  if (E.stage === "run") return renderRun();
+  renderResult();
+}
+function renderSetup() {
+  const pool = E.scope === "all" ? 80 : Q.filter(q => q.topic === E.scope).length;
+  const chips = (arr, cur, key, lab) => arr.map(v => `<button class="chip ${cur===v?"on":""}" data-k="${key}" data-v="${v}">${lab(v)}</button>`).join("");
+  view.innerHTML = `<article class="card setup">
+    <div><p class="qtext" style="margin:0">Tạo đề thi thử</p><p class="sub" style="margin-top:4px">Câu hỏi được rút ngẫu nhiên. Đáp án và giải thích hiện sau khi nộp bài.</p></div>
+    <div><label class="t" for="sc">Phạm vi</label><select id="sc" class="chip" style="border-radius:10px;font-weight:500;font-size:16px"><option value="all">Toàn bộ 80 câu</option>${topicOpts(E.scope)}</select></div>
+    <div><span class="t" style="display:block;font-weight:700;margin-bottom:8px">Số câu</span><div class="row">${chips([20,40,60,80], E.n, "n", v => v + " câu")}</div></div>
+    <div><span class="t" style="display:block;font-weight:700;margin-bottom:8px">Thời gian</span><div class="row">${chips([15,30,45,60,0], E.min, "min", v => v ? v + " phút" : "Không giới hạn")}</div></div>
+    <label class="check"><input type="checkbox" id="esh" ${E.shuf?"checked":""}> Đảo thứ tự đáp án A–D</label>
+    <div class="nav" style="margin-top:0"><button class="btn pri" id="go">Bắt đầu – ${Math.min(E.n, pool)} câu</button></div>
+  </article>`;
+  view.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { E[b.dataset.k] = +b.dataset.v; renderSetup(); });
+  document.getElementById("sc").onchange = e => { E.scope = e.target.value; renderSetup(); };
+  document.getElementById("esh").onchange = e => { E.shuf = S.pref.examShuf = e.target.checked; save(); };
+  document.getElementById("go").onclick = startExam;
+  paintGrid();
+}
+function startExam() {
+  const pool = Q.filter(q => E.scope === "all" || q.topic === E.scope).map(q => q.id);
+  E.ids = shuffle(pool).slice(0, E.n); E.order = {}; E.ans = {}; E.i = 0; E.confirm = false;
+  E.ids.forEach(id => optOrder(id, E.shuf, E.order));
+  E.start = Date.now(); E.end = E.min ? E.start + E.min * 60000 : 0; E.stage = "run";
+  clearInterval(E.tick); E.tick = setInterval(tick, 1000); renderRun();
+}
+function tick() {
+  if (E.stage !== "run") return clearInterval(E.tick);
+  const el = document.getElementById("timer");
+  if (E.end) { const left = (E.end - Date.now()) / 1000; if (left <= 0) return submitExam(); if (el) { el.textContent = fmt(left); el.classList.toggle("low", left < 60); } }
+  else if (el) el.textContent = fmt((Date.now() - E.start) / 1000);
+}
+function renderRun() {
+  const id = E.ids[E.i], q = byId[id], ord = optOrder(id, E.shuf, E.order);
+  const nAns = Object.keys(E.ans).length;
+  const opts = ord.map((oi, k) => `<button class="opt ${E.ans[id]===oi?"sel":""}" data-o="${oi}"><span class="L">${L[k]}</span><span>${esc(q.opts[oi])}</span></button>`).join("");
+  const nav = E.ids.map((x, k) => `<button class="cell ${E.ans[x]!==undefined?"ans":""} ${k===E.i?"cur":""} ${isMk(x)?"mk":""}" data-j="${k}" aria-label="Câu ${k+1}">${k+1}</button>`).join("");
+  const left = E.ids.length - nAns;
+  view.innerHTML = `<div class="examtop"><span class="timer" id="timer">${E.end?fmt((E.end-Date.now())/1000):fmt((Date.now()-E.start)/1000)}</span>
+    <div class="prog" aria-hidden="true"><span style="width:${nAns/E.ids.length*100}%"></span></div><span class="pos">${nAns}/${E.ids.length}</span>
+    <button class="btn dark" id="sub">Nộp bài</button></div>
+  ${E.confirm?`<div class="confirm">${left?`Bạn còn <b>${left} câu</b> chưa trả lời.`:"Bạn đã trả lời hết."} Nộp bài ngay?<div class="row"><button class="btn pri" id="yes">Nộp bài</button><button class="btn" id="no">Làm tiếp</button></div></div>`:""}
+  <article class="card" style="${E.confirm?"margin-top:14px":""}">
+    <div class="qmeta"><span class="qnum">Câu ${E.i+1}/${E.ids.length}</span><span class="tag">${esc(T[q.topic])}</span>
+      <button class="mkbtn ${isMk(id)?"on":""}" id="mk">${isMk(id)?"★ Đã đánh dấu":"☆ Đánh dấu"}</button></div>
+    <p class="qtext">${esc(q.q)}</p><div class="opts">${opts}</div>
+    <div class="nav"><button class="btn" id="prev" ${E.i===0?"disabled":""}>‹ Trước</button><span class="grow"></span>
+      <button class="btn" id="next" ${E.i>=E.ids.length-1?"disabled":""}>Câu tiếp ›</button></div>
+    <div class="navgrid">${nav}</div>
+  </article>`;
+  view.querySelectorAll(".opt").forEach(b => b.onclick = () => { E.ans[id] = +b.dataset.o; if (E.i < E.ids.length - 1) { renderRun(); setTimeout(() => { E.i++; renderRun(); }, 220); } else renderRun(); });
+  view.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { E.i = +b.dataset.j; renderRun(); });
+  document.getElementById("prev").onclick = () => { E.i--; renderRun(); };
+  document.getElementById("next").onclick = () => { E.i++; renderRun(); };
+  document.getElementById("mk").onclick = () => { toggleMk(id); renderRun(); paintSide(); };
+  document.getElementById("sub").onclick = () => { E.confirm = true; renderRun(); };
+  if (E.confirm) { document.getElementById("yes").onclick = submitExam; document.getElementById("no").onclick = () => { E.confirm = false; renderRun(); }; }
+  paintGrid();
+}
+function submitExam() {
+  clearInterval(E.tick); E.used = (Date.now() - E.start) / 1000;
+  let ok = 0;
+  E.ids.forEach(id => { const a = E.ans[id]; if (a === undefined) return; const good = a === byId[id].ans; if (good) ok++; record(id, good); });
+  E.ok = ok; E.stage = "result"; E.rvFilter = "wrong";
+  const d = new Date();
+  S.hist.unshift({d:`${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`, ok, n:E.ids.length});
+  S.hist = S.hist.slice(0, 8); save(); paintSide(); renderResult(); window.scrollTo(0, 0);
+}
+function renderResult() {
+  const n = E.ids.length, sc = (E.ok / n * 10).toFixed(1).replace(".0", "");
+  const wrongIds = E.ids.filter(id => E.ans[id] !== byId[id].ans);
+  const tops = Object.keys(T).map(k => { const ids = E.ids.filter(id => byId[id].topic === k); return {k, n:ids.length, ok:ids.filter(id => E.ans[id] === byId[id].ans).length}; }).filter(t => t.n);
+  const list = (E.rvFilter === "wrong" ? wrongIds : E.ids).map(id => {
+    const q = byId[id], ord = E.order[id], a = E.ans[id];
+    const lab = oi => L[ord.indexOf(oi)];
+    return `<div class="rv"><div class="qmeta"><span class="qnum">Câu ${q.id}</span><span class="tag">${esc(T[q.topic])}</span></div>
+      <p class="qtext">${esc(q.q)}</p>
+      ${a===undefined?`<div class="a wrong">Bạn bỏ trống</div>`:a!==q.ans?`<div class="a wrong">Bạn chọn ${lab(a)}. ${esc(q.opts[a])}</div>`:""}
+      <div class="a right">Đáp án ${lab(q.ans)}. ${esc(q.opts[q.ans])}</div>
+      <details ${a!==q.ans?"open":""}><summary>Giải thích</summary><p>${esc(q.exp)}</p><p><b>Loại trừ:</b> ${esc(q.wrong)}</p>${q.tip?`<p class="tip">Mẹo: ${esc(q.tip)}</p>`:""}</details></div>`;
+  }).join("") || `<div class="empty">Không sai câu nào. Xuất sắc!</div>`;
+  view.innerHTML = `<article class="card">
+    <div class="score"><div class="big">${sc}<small> / 10</small></div>
+      <div><b style="font-size:18px">${E.ok}/${n} câu đúng</b><div class="sub" style="margin:2px 0 0">Thời gian: ${fmt(E.used)} · ${wrongIds.length} câu sai hoặc bỏ trống</div></div></div>
+    <div class="tbars">${tops.map(t => `<div class="tb"><span>${esc(T[t.k])}</span><span class="tr"><span style="width:${t.ok/t.n*100}%"></span></span><b>${t.ok}/${t.n}</b></div>`).join("")}</div>
+    <div class="row"><button class="btn pri" id="again">Làm đề mới</button>${wrongIds.length?`<button class="btn" id="redo">Luyện lại ${wrongIds.length} câu sai</button>`:""}</div>
+    <div class="bar" style="margin:22px 0 0"><button class="chip ${E.rvFilter==="wrong"?"on":""}" data-f="wrong">Câu sai (${wrongIds.length})</button><button class="chip ${E.rvFilter==="all"?"on":""}" data-f="all">Tất cả (${n})</button></div>
+    ${list}</article>`;
+  document.getElementById("again").onclick = () => { E.stage = "setup"; renderExam(); };
+  const r = document.getElementById("redo"); if (r) r.onclick = () => { P.custom = wrongIds; P.filter = "custom"; P.random = false; buildList(); setMode("practice"); };
+  view.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { E.rvFilter = b.dataset.f; renderResult(); });
+  paintGrid();
+}
+
+/* ---------- Tra cứu ---------- */
+const R = {q:"", t:"all"};
+function renderReview() {
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+  const k = norm(R.q.trim());
+  const items = Q.filter(q => (R.t === "all" || q.topic === R.t) && (!k || norm(q.id + " " + q.q + " " + q.opts.join(" ") + " " + q.exp).includes(k)));
+  const html = items.map(q => `<div class="rv"><div class="qmeta"><span class="qnum">Câu ${q.id}</span><span class="tag">${esc(T[q.topic])}</span></div>
+    <p class="qtext">${esc(q.q)}</p><div class="a right">Đáp án ${L[q.ans]}. ${esc(q.opts[q.ans])}</div>
+    <details><summary>Giải thích & các phương án</summary>${q.opts.map((o, i) => `<div class="a ${i===q.ans?"right":""}">${L[i]}. ${esc(o)}</div>`).join("")}<p>${esc(q.exp)}</p><p><b>Loại trừ:</b> ${esc(q.wrong)}</p>${q.tip?`<p class="tip">Mẹo: ${esc(q.tip)}</p>`:""}</details></div>`).join("");
+  view.innerHTML = `<div class="bar"><input type="search" id="rq" placeholder="Tìm: calldata, rollup, KMS…" value="${esc(R.q)}" style="flex:1 1 220px">
+    <select id="rt" aria-label="Chủ đề"><option value="all">Mọi chủ đề</option>${topicOpts(R.t)}</select></div>
+    <article class="card"><p class="pos" style="margin:0">${items.length} câu</p><div id="rlist">${html || '<div class="empty">Không tìm thấy câu phù hợp.</div>'}</div></article>`;
+  const inp = document.getElementById("rq");
+  inp.oninput = e => { R.q = e.target.value; const pos = inp.selectionStart; renderReview(); const n = document.getElementById("rq"); n.focus(); n.setSelectionRange(pos, pos); };
+  document.getElementById("rt").onchange = e => { R.t = e.target.value; renderReview(); };
+  paintGrid();
+}
+
+/* ---------- Cột bên ---------- */
+function paintGrid(cur) {
+  const g = document.getElementById("grid");
+  g.innerHTML = Q.map(q => { const r = S.res[q.id]; const c = r ? (r.last ? "ok" : "bad") : "";
+    return `<button class="cell ${c} ${isMk(q.id)?"mk":""} ${cur===q.id?"cur":""}" data-id="${q.id}" aria-label="Câu ${q.id}">${q.id}</button>`; }).join("");
+  const lock = mode === "exam" && E.stage === "run";
+  document.getElementById("gridHint").textContent = lock ? "khóa khi đang thi" : "chạm để mở câu";
+  g.querySelectorAll(".cell").forEach(b => b.onclick = () => {
+    if (lock) return;
+    const id = +b.dataset.id; P.filter = "all"; P.random = false; buildList(id); setMode("practice");
+    if (innerWidth < 860) view.scrollIntoView({behavior:"smooth"});
+  });
+}
+function paintSide() {
+  const seen = Object.keys(S.res).length, ok = Object.values(S.res).filter(r => r.last).length, bad = seen - ok;
+  document.getElementById("stats").innerHTML = [[seen + "/80", "đã làm"], [seen ? Math.round(ok / seen * 100) + "%" : "–", "đúng ở lần gần nhất"], [bad, "câu đang sai"], [S.mark.length, "câu đánh dấu"]]
+    .map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+  document.getElementById("hist").innerHTML = S.hist.length ? S.hist.map(h => `<li><span>${esc(h.d)}</span><b>${h.ok}/${h.n} · ${(h.ok/h.n*10).toFixed(1)}</b></li>`).join("") : `<li class="pos">Chưa có bài thi nào.</li>`;
+  paintGrid(mode === "practice" ? P.list[P.i] : undefined);
+}
+function bindReset() {
+  const box = document.getElementById("resetBox");
+  document.getElementById("resetBtn").onclick = () => {
+    box.innerHTML = `<div class="confirm" style="margin-top:8px">Xóa kết quả, đánh dấu và lịch sử thi trên thiết bị này?<div class="row"><button class="btn pri" id="rsY">Xóa</button><button class="btn" id="rsN">Giữ lại</button></div></div>`;
+    document.getElementById("rsY").onclick = () => { S = {res:{}, mark:[], hist:[]}; save(); buildList(); restoreReset(); render(); paintSide(); };
+    document.getElementById("rsN").onclick = restoreReset;
+  };
+}
+function restoreReset() { document.getElementById("resetBox").innerHTML = `<button class="link" id="resetBtn">Xóa toàn bộ tiến độ</button>`; bindReset(); }
+
+/* ---------- Điều hướng ---------- */
+function render() { if (mode === "practice") renderPractice(); else if (mode === "exam") renderExam(); else renderReview(); }
+function setMode(m) {
+  mode = m; document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === m));
+  const h = {practice:"#luyen-tap", exam:"#thi-thu", review:"#tra-cuu"}[m];
+  if (location.hash !== h) history.replaceState(null, "", h);
+  render();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setMode(b.dataset.v));
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,select,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase(), idx = "abcd".indexOf(k) >= 0 ? "abcd".indexOf(k) : "1234".indexOf(k);
+  if (mode === "practice") {
+    const id = P.list[P.i]; if (!id) return;
+    if (idx >= 0) answerPractice(optOrder(id, P.shuf, P.order)[idx]);
+    else if (k === "arrowright" && P.i < P.list.length - 1) { P.i++; renderPractice(); }
+    else if (k === "arrowleft" && P.i > 0) { P.i--; renderPractice(); }
+  } else if (mode === "exam" && E.stage === "run" && !E.confirm) {
+    const id = E.ids[E.i];
+    if (idx >= 0) { E.ans[id] = optOrder(id, E.shuf, E.order)[idx]; renderRun(); }
+    else if (k === "arrowright" && E.i < E.ids.length - 1) { E.i++; renderRun(); }
+    else if (k === "arrowleft" && E.i > 0) { E.i--; renderRun(); }
+  }
+});
+const fromHash = () => ({"#thi-thu":"exam", "#tra-cuu":"review"}[location.hash] || "practice");
+addEventListener("hashchange", () => { const m = fromHash(); if (m !== mode) setMode(m); });
+buildList(); bindReset(); paintSide(); setMode(fromHash());
+}
+</script>
+
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") { addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }</script>
+</body>
+</html>
