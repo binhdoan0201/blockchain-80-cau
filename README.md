@@ -8,4 +8,4 @@ Web tĩnh để luyện tập và thi thử 80 câu trắc nghiệm học phần
 
 Mở trên điện thoại rồi chọn "Thêm vào màn hình chính" để dùng như một app, kể cả khi không có mạng.
 
-> Đáp án được xác định dựa trên kiến thức blockchain hiện hành vì đề gốc không kèm đáp án; nên đối chiếu với giảng viên.
+> Đáp án đã được đối chiếu với slide bài giảng (80/80 khớp); mỗi câu có ghi số slide tham chiếu.
